@@ -1,0 +1,23 @@
+// Lint waivers for mlkem_bfly_*.v (Verilator). Use:
+//   run: verilator --lint-only -Wall --language 1364-2005 rtl/lint_waivers.vlt rtl/mlkem_bfly_<MUL>.v
+// Every warning that remains after these lines is intended. Each rule is listed with the reason.
+`verilator_config
+
+// DECLFILENAME: one file holds the top module plus its stage modules (pre, mulp, red, st1, st2ct, st2gs, st2)
+// on purpose, so the delivery is a single file per multiplier. The file name matches the top module.
+lint_off -rule DECLFILENAME -file "*mlkem_bfly_*.v"
+
+// WIDTHEXPAND: operands are deliberately zero-extended to the wider sum / difference width of the
+// range analysis (e.g. u + S in 13 or 14 bits so that no carry is lost). The widths are checked
+// exhaustively by rtl/check/exh.py, so the implicit zero extension is the intended behavior.
+lint_off -rule WIDTHEXPAND -file "*mlkem_bfly_*.v"
+
+// WIDTHTRUNC: a wider intermediate is deliberately cut to the proven output width (the value range
+// of the reduction is proven, so the dropped upper bits are zero).
+lint_off -rule WIDTHTRUNC -file "*mlkem_bfly_*.v"
+
+// UNUSEDSIGNAL: (1) clk and rst_n are unused when PIPE = 0 (the ports stay so that PIPE is only a parameter);
+// (2) upper bits of an intermediate wire that the range analysis proves to be constant (e.g. the K-RED offset sum).
+lint_off -rule UNUSEDSIGNAL -file "*mlkem_bfly_*.v"
+
+// UNUSEDPARAM / UNDRIVEN are not waived: they should not occur.

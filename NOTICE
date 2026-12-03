@@ -1,0 +1,10 @@
+mlkem_bfly and mlkem_ntt - ML-KEM (FIPS 203) butterfly and NTT core
+Copyright 2026 Eiky
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material in this distribution:
+
+- ref/fips203_appendixA.txt holds the zeta and gamma tables of Appendix A of NIST FIPS 203
+  (Module-Lattice-Based Key-Encapsulation Mechanism Standard, August 2024), transcribed from the
+  NIST text. FIPS 203 is a work of the U.S. Government.

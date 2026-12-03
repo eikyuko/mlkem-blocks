@@ -1,0 +1,20 @@
+// Lint waivers for the ML-KEM NTT core files (Verilator). Use together with ../../lint_waivers.vlt (butterfly):
+//   run: verilator --lint-only -Wall --language 1364-2005 --top-module mlkem_ntt_core ../../lint_waivers.vlt lint_waivers.vlt mlkem_ntt_core.v mlkem_ntt_small.v mlkem_ntt_rom_case.v ../../rtl/mlkem_bfly_kred2.v
+// (for the APB wrapper use --top-module mlkem_ntt_apb or mlkem_ntt_top and add mlkem_ntt_apb.v mlkem_ntt_top.v to the file list)
+// Every warning that remains after these lines is intended. Each rule is listed with the reason.
+`verilator_config
+
+// DECLFILENAME: mlkem_ntt_small.v holds the small helper modules (delay line, sequencer, decoder, ROM, memory model) on purpose.
+lint_off -rule DECLFILENAME -file "*mlkem_ntt_small.v"
+
+// UNUSEDSIGNAL: (1) slot-number arithmetic works on 8-bit values (sc - offset/5) of which only a few bits are used for a given event
+// (the word number inside a bank, the slot parity); (2) the operand registers of the BCM engine are read as 24-bit words
+// of which one 12-bit half is used per multiplication; (3) bit 0 of the word numbers is unused because the bank address is w[6:1];
+// (4) the lane-1 strobe is unused when NBF = 2.
+lint_off -rule UNUSEDSIGNAL -file "*mlkem_ntt_core.v"
+lint_off -rule UNUSEDSIGNAL -file "*mlkem_ntt_small.v"
+
+// UNUSEDSIGNAL in the APB wrapper: the reserved bits of PWDATA (everything except the documented register fields) are ignored on purpose.
+lint_off -rule UNUSEDSIGNAL -file "*mlkem_ntt_apb.v"
+
+// UNDRIVEN / UNUSEDPARAM are not waived: they should not occur.
